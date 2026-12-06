@@ -9,7 +9,7 @@
 <section id="admin" class="hidden"><div class="row"><h2>店舗管理</h2><button class="btn2" onclick="logout()">ログアウト</button></div><div class="tabs"><button class="btn2" onclick="showTab('tour')">トーナメント</button><button class="btn2" onclick="showTab('rating')">Rating管理</button><button class="btn2" onclick="showTab('home')">HOME管理</button><button class="btn2" onclick="showTab('member')">会員管理</button><button class="btn2" onclick="showTab('analytics')">📊 売上分析</button><button class="btn2" onclick="showTab('gacha')">🎰 ガチャ管理</button></div>
 <div id="gachaTab" class="hidden">
 <div class="card"><h3>🎰 デイリーガチャ 景品設定</h3><p class="muted">景品名・当選確率・有効/無効を編集できます。確率は有効な景品の合計が100%になるよう設定してください。無効化した景品の当選履歴は残ります。</p>
-<div class="card" style="padding:14px;margin:12px 0"><h3>👑 ランク別当選確率</h3><p class="muted">GOLDのみ編集できます。低確率・高確率の景品を自動で組み合わせ、各ランク最大1〜3ポイント調整します。GOLDの合計100%で6ランクを一括保存します。抽選は獲得済み最高ランクを使用します。</p><div class="row" style="flex-wrap:wrap;gap:6px" id="gachaRankTabs"></div><div id="gachaRankRows"></div><div class="row"><b id="gachaRankTotal">合計 —</b><button class="btn" onclick="saveGachaRankWeights()">ランク別確率を保存</button></div><div id="gachaRankMsg" class="muted"></div></div><div id="gachaPrizeRows"></div><div class="row"><button class="btn2" onclick="addGachaPrize()">＋ 景品を追加</button><b id="gachaTotal">合計 0%</b><button class="btn" onclick="saveGachaPrizes()">変更を保存</button></div><div id="gachaMsg" class="muted" style="margin-top:10px"></div></div>
+<div class="card" style="padding:14px;margin:12px 0"><h3>👑 ランク別当選確率</h3><p class="muted">GOLDのみ編集できます。低確率・高確率の景品を自動で組み合わせ、各ランク最大1〜3ポイント調整します。GOLDは読み込み時・ランク切替時・保存時に比率を保って合計100%へ自動調整し、6ランクを一括保存します。入力中は調整しません。抽選は獲得済み最高ランクを使用します。</p><div class="row" style="flex-wrap:wrap;gap:6px" id="gachaRankTabs"></div><div id="gachaRankRows"></div><div class="row"><b id="gachaRankTotal">合計 —</b><button class="btn" onclick="saveGachaRankWeights()">ランク別確率を保存</button></div><div id="gachaRankMsg" class="muted"></div></div><div id="gachaPrizeRows"></div><div class="row"><button class="btn2" onclick="addGachaPrize()">＋ 景品を追加</button><b id="gachaTotal">合計 0%</b><button class="btn" onclick="saveGachaPrizes()">変更を保存</button></div><div id="gachaMsg" class="muted" style="margin-top:10px"></div></div>
 <div class="card"><div class="row"><h3>本日のガチャ当選集計</h3><button class="btn2" onclick="loadGachaDraws()">更新</button></div><div id="gachaDrawRows" class="muted">読み込み中…</div></div></div>
 <div id="ringTab" class="hidden"><div class="card"><div class="row"><div><h3>クイックOPEN</h3><p class="muted">ワンタップで卓を作成</p></div><button class="btn2" onclick="loadRing()">更新</button></div><div class="row"><button class="btn quickBtn" onclick="quick('NLH','50/100',10,5)">50/100 NLH</button><button class="btn quickBtn" onclick="quick('NLH','100/200',10,3)">100/200 NLH</button><button class="btn quickBtn" onclick="quick('MIX','',10,3)">MIX</button></div><div id="msg"></div></div><div id="rings"></div></div>
 <div id="ratingTab" class="hidden">
@@ -857,7 +857,15 @@ async function loadGachaRankWeights(){
  if(error){gachaRankReady=false;msg.textContent='ランク別SQL未設定：SETUP_RANK_GACHA.sqlを実行してください。';return}
  gachaRankWeights={};
  for(const r of data||[])gachaRankWeights[r.prize_id+':'+r.rank_level]=Number(r.weight);
- gachaRankReady=true;msg.textContent='自動計算プレビュー：保存するまで抽選には反映されません。';renderGachaRankWeights();
+ gachaRankReady=true;normalizeGachaGold();msg.textContent='GOLDを100%に調整済み。保存するまで抽選には反映されません。';renderGachaRankWeights();
+}
+function normalizeGachaGold(){
+ const active=gachaPrizeData.filter(p=>p.active&&p.id);
+ if(!active.length)return false;
+ const weights=active.map(p=>Math.max(0,Math.min(100,Math.round(Number(gachaRankWeights[p.id+':2']??p.weight)||0))));
+ const values=gachaNormalize(weights.some(v=>v>0)?weights:weights.map(()=>1));
+ active.forEach((p,i)=>gachaRankWeights[p.id+':2']=values[i]);
+ return true;
 }
 function calculateGachaRankWeights(){
  const active=gachaPrizeData.filter(p=>p.active&&p.id).map(p=>({id:p.id,w:Number(gachaRankWeights[p.id+':2']??p.weight)}));
@@ -879,7 +887,7 @@ function renderGachaRankWeights(){
  const tabs=document.getElementById('gachaRankTabs'),rows=document.getElementById('gachaRankRows');
  if(!tabs||!rows||!gachaRankReady)return;
  const valid=calculateGachaRankWeights();
- tabs.innerHTML=gachaRankNames.map((n,i)=>'<button class="btn2" style="'+(i===gachaRankLevel?'border:2px solid #ffcc62;background:#42320d':'')+'" onclick="gachaRankLevel='+i+';renderGachaRankWeights()">'+n+'</button>').join('');
+ tabs.innerHTML=gachaRankNames.map((n,i)=>'<button class="btn2" style="'+(i===gachaRankLevel?'border:2px solid #ffcc62;background:#42320d':'')+'" onclick="normalizeGachaGold();gachaRankLevel='+i+';renderGachaRankWeights()">'+n+'</button>').join('');
  if(!valid&&gachaRankLevel!==2){rows.textContent='GOLDの確率を合計100%にしてください。';updateGachaRankTotal();return}
  rows.innerHTML=gachaPrizeData.filter(p=>p.active&&p.id).map(p=>{
  const key=p.id+':'+gachaRankLevel,v=gachaRankWeights[key]??Number(p.weight);
@@ -895,7 +903,7 @@ function updateGachaRankTotal(){
 }
 async function saveGachaRankWeights(){
  const msg=document.getElementById('gachaRankMsg');if(!gachaRankReady){msg.textContent='SQL設定を確認してください';return}
- if(gachaPrizeData.some(p=>!p.id)){msg.textContent='先に景品設定を保存してください。';return}if(!calculateGachaRankWeights()){msg.textContent='GOLDの確率を0〜100の整数で合計100%にしてください。';return}
+ if(gachaPrizeData.some(p=>!p.id)){msg.textContent='先に景品設定を保存してください。';return}if(!normalizeGachaGold()||!calculateGachaRankWeights()){msg.textContent='有効な景品を設定してください。';return}renderGachaRankWeights();
  const active=gachaPrizeData.filter(p=>p.active);
  for(let level=0;level<6;level++){
  const total=active.reduce((sum,p)=>sum+Number(gachaRankWeights[p.id+':'+level]??p.weight),0);
