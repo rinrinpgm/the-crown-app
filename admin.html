@@ -929,8 +929,8 @@ function gachaAutoDistribute(changedIndex){
  const msg=document.getElementById('gachaMsg');
  if(msg)msg.textContent='基本確率を100%に調整しました。ランク別確率は変更していません。';
 }
-function gachaDefaultChanged(i,v){gachaPrizeData[i].weight=v;gachaAutoDistribute(i)}
-function gachaActiveChanged(i,v){gachaPrizeData[i].active=v;gachaAutoDistribute()}
+function gachaDefaultChanged(i,v){gachaPrizeData[i].weight=v;updateGachaTotal();if(gachaRankReady)renderGachaRankWeights()}
+function gachaActiveChanged(i,v){gachaPrizeData[i].active=v;updateGachaTotal();if(gachaRankReady)renderGachaRankWeights()}
 let gachaPrizeData=[];
 async function loadGachaPrizes(){
  const el=document.getElementById('gachaPrizeRows');el.textContent='読み込み中…';
@@ -940,7 +940,7 @@ async function loadGachaPrizes(){
 }
 function renderGachaPrizes(){
  const el=document.getElementById('gachaPrizeRows');
- el.innerHTML=gachaPrizeData.map((p,i)=>'<div class="card" style="padding:12px"><div class="row"><div style="flex:3;min-width:160px"><label class="muted">景品名</label><input value="'+esc(p.name)+'" oninput="gachaPrizeData['+i+'].name=this.value"></div><div style="flex:1;min-width:90px"><label class="muted">確率（%）</label><input type="number" min="0" max="100" step="1" value="'+Number(p.weight)+'" onchange="gachaDefaultChanged('+i+',Number(this.value))"></div><div><label class="muted">抽選対象</label><div><input style="width:auto" type="checkbox" '+(p.active?'checked':'')+' onchange="gachaActiveChanged('+i+',this.checked)"> ON</div></div><button class="btn2 danger" onclick="removeGachaPrize('+i+')">削除</button></div></div>').join('');
+ el.innerHTML=gachaPrizeData.map((p,i)=>'<div class="card" style="padding:12px"><div class="row"><div style="flex:3;min-width:160px"><label class="muted">景品名</label><input value="'+esc(p.name)+'" oninput="gachaPrizeData['+i+'].name=this.value"></div><div style="flex:1;min-width:90px"><label class="muted">確率（%）</label><input type="number" min="0" max="100" step="1" value="'+Number(p.weight)+'" oninput="gachaDefaultChanged('+i+',Number(this.value))"></div><div><label class="muted">抽選対象</label><div><input style="width:auto" type="checkbox" '+(p.active?'checked':'')+' onchange="gachaActiveChanged('+i+',this.checked)"> ON</div></div><button class="btn2 danger" onclick="removeGachaPrize('+i+')">削除</button></div></div>').join('');
  updateGachaTotal();
 }
 function updateGachaTotal(){
@@ -948,11 +948,11 @@ function updateGachaTotal(){
  const el=document.getElementById('gachaTotal');el.textContent='合計 '+total+'%';el.style.color=total===100?'#62e59c':'#ff8585';
 }
 function addGachaPrize(){gachaPrizeData.push({id:null,name:'新しい景品',weight:0,active:false});renderGachaPrizes()}
-function removeGachaPrize(i){gachaPrizeData.splice(i,1);gachaAutoDistribute()}
+function removeGachaPrize(i){gachaPrizeData.splice(i,1);renderGachaPrizes();if(gachaRankReady)renderGachaRankWeights()}
 async function saveGachaPrizes(){
  const msg=document.getElementById('gachaMsg');
  const total=gachaPrizeData.reduce((n,p)=>n+(p.active?Number(p.weight)||0:0),0);
- if(total!==100){msg.textContent='有効な景品の確率を合計100%にしてください。';return}
+ if(gachaPrizeData.some(p=>!Number.isInteger(Number(p.weight))||Number(p.weight)<0||Number(p.weight)>100)){msg.textContent='確率は0〜100の整数で入力してください。';return}if(total!==100){msg.textContent='有効な景品の確率を合計100%にしてください。';return}
  if(!confirm('ガチャ景品の設定を保存しますか？'))return;
  msg.textContent='保存中…';
  const {error}=await sb.rpc('gacha_manage_prizes',{p_items:gachaPrizeData.map(p=>({id:p.id||null,name:p.name,weight:Number(p.weight),active:!!p.active}))});
