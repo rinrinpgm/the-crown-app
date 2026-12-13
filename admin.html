@@ -64,7 +64,7 @@ async function login(){const email=document.getElementById('email').value.trim()
 let passwordRecoveryMode=false;function showPasswordReset(){passwordRecoveryMode=true;vis('login',false);vis('admin',false);vis('passwordReset',true)}async function saveNewPassword(){const p=document.getElementById('newPw').value,c=document.getElementById('newPwConfirm').value,m=document.getElementById('passwordResetMsg');m.innerHTML='';if(p.length<6){m.innerHTML='<p class="err">パスワードは6文字以上で入力してください。</p>';return}if(p!==c){m.innerHTML='<p class="err">確認用パスワードが一致しません。</p>';return}const b=document.getElementById('saveNewPwBtn');b.disabled=true;try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;m.innerHTML='<p class="ok">パスワードを変更しました。新しいパスワードでログインしてください。</p>';setTimeout(async()=>{await sb.auth.signOut();history.replaceState({},document.title,location.pathname);passwordRecoveryMode=false;vis('passwordReset',false);vis('login',true);document.getElementById('pw').value='';},1200)}catch(e){m.innerHTML='<p class="err">'+esc(e.message)+'</p>'}finally{b.disabled=false}}
 async function boot(){vis('setup',false);vis('admin',false);vis('passwordReset',false);vis('login',true);try{init();sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showPasswordReset()});const params=new URLSearchParams(location.search),hash=new URLSearchParams(location.hash.replace(/^#/,''));if(params.get('type')==='recovery'||hash.get('type')==='recovery')showPasswordReset();const {data,error}=await sb.auth.getSession();if(error)throw error;if(passwordRecoveryMode)return;if(data.session){const q=await sb.from('staff').select('id,display_name,role,active').eq('auth_user_id',data.session.user.id).eq('active',true).maybeSingle();if(q.data){staff=q.data;vis('login',false);vis('admin',true);showTab('tour');return}}}catch(e){console.error('boot error',e);const m=document.getElementById(passwordRecoveryMode?'passwordResetMsg':'loginMsg');if(m)m.innerHTML='<p class="err">接続エラー：'+esc(e.message)+'</p>'}}
 async function logout(){await sb.auth.signOut();vis('admin',false);vis('login',true)}
-function showTab(x){vis('ringTab',x==='ring');vis('tourTab',x==='tour');vis('ratingTab',x==='rating');vis('homeTab',x==='home');vis('memberTab',x==='member');vis('openBillsTab',x==='openBills');vis('historyTab',x==='history');vis('analyticsTab',x==='analytics');vis('ticketsTab',x==='tickets');vis('gachaTab',x==='gacha');if(x==='gacha'){loadGachaPrizes();loadGachaDraws()};if(x==='tour')loadTours();if(x==='rating')loadRatingAdmin();if(x==='home')loadHomeAdmin();if(x==='member')loadMembers();if(x==='openBills')loadOpenBills();if(x==='history')loadCheckoutHistory();if(x==='analytics')salesPreset('month');if(x==='tickets'){loadTicketTypes();loadTicketGrantHistory()}}
+function showTab(x){vis('ringTab',x==='ring');vis('tourTab',x==='tour');vis('ratingTab',x==='rating');vis('homeTab',x==='home');vis('memberTab',x==='member');vis('openBillsTab',x==='openBills');vis('historyTab',x==='history');vis('analyticsTab',x==='analytics');vis('ticketsTab',x==='tickets');vis('gachaTab',x==='gacha');if(x==='gacha'){loadGachaPrizes();loadGachaDraws()};if(x==='tour'){loadTours();renderBulkDatePicker();if(!bulkTemplateLoaded)loadBulkTemplates();}if(x==='rating')loadRatingAdmin();if(x==='home')loadHomeAdmin();if(x==='member')loadMembers();if(x==='openBills')loadOpenBills();if(x==='history')loadCheckoutHistory();if(x==='analytics')salesPreset('month');if(x==='tickets'){loadTicketTypes();loadTicketGrantHistory()}}
 async function loadOpenBills(){
  const h=document.getElementById('openBillsList');if(!h)return;h.innerHTML='<div class="card muted">読み込み中...</div>';
  const tr=await sb.from('customer_tabs').select('*').eq('status','open').order('opened_at',{ascending:false});
@@ -459,7 +459,7 @@ async function saveTourAsTemplate(){
  if(error){tourNote('テンプレート保存失敗：'+error.message,false);return}
  await loadBulkTemplates();
  window.editingTourTemplateId=null;
- const select=document.getElementById('bulkTemplateSelect');if(select)select.value=data;
+ const select=document.getElementById('bulkTemplateSelect');if(select){select.value=data;applyBulkTemplate();}
  tourNote('「'+name+'」をテンプレートとして保存しました。下のテンプレート管理から開催日を選択できます。');
 }
 async function saveTour(){const id=document.getElementById('tourId').value,name=document.getElementById('tourName').value.trim(),event_date=document.getElementById('tourDate').value,start_time=document.getElementById('tourStart').value,published=document.getElementById('tourPublished').value==='true';if(!name||!event_date||!start_time)return tourNote('トーナメント名・開催日・STARTを入力してください。',false);const num=id=>{const v=document.getElementById(id).value;return v===''?null:Number(v)};let image;try{image=await uploadTourImage();await saveFormCollection(name)}catch(e){return tourNote('画像アップロード：'+e.message,false)}const p={name,event_date,start_time,late_reg_time:document.getElementById('tourLate').value||null,entry_fee:num('tourEntry'),reentry_fee:num('tourReentry'),starting_stack:num('tourStack'),reentry_stack:num('tourReentryStack'),prize:document.getElementById('tourPrize').value.trim()||null,description:document.getElementById('tourDescription').value.trim()||null,image_url:image||null,published,status:'scheduled'};const q=id?sb.from('tournaments').update(p).eq('id',id):sb.from('tournaments').insert(p);const {error}=await q;if(error)return tourNote(error.message,false);resetTourForm();loadTours()}
@@ -480,7 +480,7 @@ async function loadBulkTemplates(){
  bulkTemplates=data||[];bulkTemplateLoaded=true;
  const sel=document.getElementById('bulkTemplateSelect'),old=sel.value;
  sel.innerHTML='<option value="">＋ 新規テンプレート</option>'+bulkTemplates.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');
- if(bulkTemplates.some(t=>t.id===old))sel.value=old;
+ if(bulkTemplates.some(t=>t.id===old))sel.value=old;applyBulkTemplate();
  bulkTemplateMessage(bulkTemplates.length+'件のテンプレートを読み込みました。');
 }
 async function collectionImagePath(name){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name.trim().toLowerCase()));return 'collection/'+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('')+'.jpg'}
@@ -496,6 +496,12 @@ function applyBulkTemplate(){
  const t=bulkTemplates.find(x=>x.id===document.getElementById('bulkTemplateSelect').value);
  const el=document.getElementById('bulkTemplateMsg');
  if(el)el.textContent=t?'選択中：'+t.name+'（'+String(t.start_time||'').slice(0,5)+'開始）':'テンプレートを選択してください。';
+ document.getElementById('collectionImageFile').value='';refreshBulkCollection(t);renderBulkDatePicker();
+}
+let bulkCollectionRun=0;
+async function refreshBulkCollection(t){
+ const run=++bulkCollectionRun,msg=document.getElementById('collectionUploadMsg'),preview=document.getElementById('collectionUploadPreview');preview.hidden=true;preview.removeAttribute('src');msg.textContent=t?'カード画像を確認中…':'テンプレートを選択してください。';if(!t)return;
+ try{const path=await collectionImagePath(t.name);if(run!==bulkCollectionRun)return;const url=sb.storage.from('home-images').getPublicUrl(path).data.publicUrl+'?v='+Date.now();const img=new Image();img.onload=()=>{if(run!==bulkCollectionRun)return;preview.src=url;preview.hidden=false;msg.textContent='登録済みカード（差し替え可能）'};img.onerror=()=>{if(run===bulkCollectionRun)msg.textContent='カード画像未登録、または読み込みできません。'};img.src=url;}catch(e){if(run===bulkCollectionRun)msg.textContent='カード画像を確認できません：'+e.message}
 }
 function editSelectedTourTemplate(){
  const t=bulkTemplates.find(x=>x.id===document.getElementById('bulkTemplateSelect').value);
@@ -510,7 +516,7 @@ function editSelectedTourTemplate(){
  tourNote('内容を変更して「テンプレートとして保存」を押してください。');
 }
 function clearBulkTemplate(){
- document.getElementById('bulkTemplateSelect').value='';
+ document.getElementById('bulkTemplateSelect').value='';applyBulkTemplate();
  for(const field of Object.values(bulkTemplateFields))document.getElementById(field).value='';
  document.getElementById('bulkImageFile').value='';
  document.getElementById('bulkImagePreview').textContent='画像を選択してください';
@@ -527,7 +533,7 @@ async function saveBulkTemplate(){
  payload.image_url=image||null;
  const {data,error}=await sb.rpc('staff_save_tournament_template',{p_data:payload});
  if(error){bulkTemplateMessage('保存失敗：'+error.message);return}
- await loadBulkTemplates();document.getElementById('bulkTemplateSelect').value=data;
+ await loadBulkTemplates();document.getElementById('bulkTemplateSelect').value=data;applyBulkTemplate();
  bulkTemplateMessage('テンプレートを保存しました。開催日を選んで一括作成できます。');
 }
 async function deleteBulkTemplate(){
@@ -540,7 +546,7 @@ async function deleteBulkTemplate(){
 const bulkSelectedDates=new Set();
 function renderBulkDatePicker(){
  const monthEl=document.getElementById('bulkPickMonth'),box=document.getElementById('bulkDatePicker');if(!monthEl||!box)return;
- if(!monthEl.value){const d=new Date();monthEl.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+ if(!monthEl.value){monthEl.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'}).format(new Date())}
  const [y,m]=monthEl.value.split('-').map(Number),offset=new Date(y,m-1,1).getDay(),count=new Date(y,m,0).getDate();
  let html='<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:560px">';
  for(const w of ['日','月','火','水','木','金','土'])html+='<div style="text-align:center;color:#c8ac6a;padding:5px">'+w+'</div>';
