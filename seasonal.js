@@ -57,6 +57,9 @@ const css=`
 .crown-season-layer[data-motion="sparkle"] .crown-season-particle{top:var(--y);animation-name:season-sparkle}
 .crown-season-layer[data-motion="shoot"] .crown-season-particle{top:var(--y);animation-name:season-shoot}
 .crown-season-layer[data-motion="burst"] .crown-season-particle{top:var(--y);animation-name:season-burst}
+.crown-season-particle.season-ornament{width:var(--size);height:var(--size);top:-44px;filter:drop-shadow(0 2px 4px #0008);animation-name:season-ornament-fall}
+.crown-season-layer[data-theme="christmas"]:before{background:radial-gradient(ellipse at 0% 0%,#a12d364d,transparent 55%),radial-gradient(ellipse at 100% 0%,#24854b55,transparent 55%)}
+@keyframes season-ornament-fall{0%{transform:translate3d(0,0,0) rotate(-18deg);opacity:0}10%{opacity:1}85%{opacity:.9}100%{transform:translate3d(var(--drift),calc(var(--season-height) + 70px),0) rotate(24deg);opacity:0}}
 @keyframes season-fall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:0}10%{opacity:.88}80%{opacity:.72}100%{transform:translate3d(var(--drift),calc(var(--season-height) + 60px),0) rotate(300deg);opacity:0}}
 @keyframes season-rain{0%{transform:translate3d(0,0,0) rotate(13deg);opacity:0}15%{opacity:.7}90%{opacity:.6}100%{transform:translate3d(-45px,calc(var(--season-height) + 60px),0) rotate(13deg);opacity:0}}
 @keyframes season-sparkle{0%,100%{opacity:.1;transform:scale(.65)}50%{opacity:.95;transform:scale(1.12)}}
@@ -72,10 +75,21 @@ function mount(target,theme,density,customer=false){
  const t=themes[theme],layer=document.createElement('div');layer.className='crown-season-layer'+(customer?' is-customer':'');layer.setAttribute('aria-hidden','true');layer.dataset.theme=theme;layer.dataset.density=density;layer.dataset.motion=t.motion;layer.style.setProperty('--season-glow',t.glow);layer.style.setProperty('--season-height',customer?'100vh':target.clientHeight+'px');
  const count=[0,14,27,42][density];for(let i=0;i<count;i++){
   const p=document.createElement('span');p.className='crown-season-particle';p.textContent=t.glyphs[i%t.glyphs.length];
+  const ornament=theme==='christmas'&&i%3===0;
+  if(ornament){
+   const icons=[
+    '<path fill="#c62b3b" d="M4 22Q5 4 18 4Q27 4 29 17L22 12L23 23Z"/><rect x="3" y="21" width="23" height="7" rx="3" fill="#fff8ed"/><circle cx="29" cy="17" r="4" fill="#fff8ed"/>',
+    '<path fill="#c62b3b" d="M10 5H23V19Q23 29 12 29H7Q2 29 2 24Q2 20 10 19Z"/><rect x="8" y="3" width="17" height="7" rx="2" fill="#fff8ed"/><path fill="#e5bd64" d="M10 14H23V17H10Z"/>',
+    '<rect x="4" y="12" width="24" height="17" rx="2" fill="#b82d3b"/><rect x="2" y="9" width="28" height="6" rx="2" fill="#d94049"/><path stroke="#f8d477" stroke-width="4" d="M16 9V29"/><path fill="none" stroke="#f8d477" stroke-width="2.5" d="M16 9Q2 9 7 3Q12 0 16 9Q20 0 25 3Q30 9 16 9"/>',
+    '<path fill="#21834e" d="M16 2L26 14H21L30 25H2L11 14H6Z"/><rect x="13" y="25" width="6" height="5" fill="#b98b55"/><path fill="#f8d477" d="M16 0L18 4L22 4L19 7L20 11L16 9L12 11L13 7L10 4L14 4Z"/><circle cx="12" cy="16" r="2" fill="#f5b75d"/><circle cx="21" cy="21" r="2" fill="#e95359"/>'
+   ];
+   p.innerHTML='<svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true">'+icons[Math.floor(i/3)%icons.length]+'</svg>';
+   p.classList.add('season-ornament');
+  }
   // Spread evenly across the perimeter so the QR and controls stay clear.
   const x=customer?(i%2===0?Math.random()*31:69+Math.random()*31):Math.random()*100;
   const duration=t.motion==='rain'?1.4+Math.random()*1.7:t.motion==='fall'?8+Math.random()*9:3+Math.random()*6;
-  const props={'--x':x+'%','--y':(5+Math.random()*87)+'%','--size':(t.motion==='burst'?20+Math.random()*21:10+Math.random()*14)+'px','--color':t.colors[i%t.colors.length],'--duration':duration+'s','--delay':(-Math.random()*duration)+'s','--drift':(-34+Math.random()*68)+'px'};
+  const props={'--x':x+'%','--y':(5+Math.random()*87)+'%','--size':(ornament?26+Math.random()*10:t.motion==='burst'?20+Math.random()*21:10+Math.random()*14)+'px','--color':t.colors[i%t.colors.length],'--duration':duration+'s','--delay':(-Math.random()*duration)+'s','--drift':(-34+Math.random()*68)+'px'};
   Object.entries(props).forEach(([k,v])=>p.style.setProperty(k,v));layer.append(p);
  }
  target.prepend(layer);
