@@ -832,10 +832,21 @@ async function linkMemberLogin(memberId){
  m.innerHTML='<span class="ok">連携しました。お客様はMY CROWNへログインできます。</span>';
  const x=membersCache.find(v=>String(v.id)===String(memberId));if(x)x.auth_user_id=r.data;openMember(memberId);
 }
+
+async function crownAdminLoadStamp(memberId){
+ const el=document.getElementById('crownAdminStampContent');if(!el)return;
+ const run=String((Number(el.dataset.run)||0)+1);el.dataset.run=run;el.dataset.member=memberId;el.innerHTML='<span class="muted">読み込み中…</span>';
+ try{const r=await sb.rpc('crown_stamp_staff',{p_member_id:memberId});if(!el.isConnected||el.dataset.run!==run||el.dataset.member!==memberId)return;if(r.error)throw r.error;const d=r.data;if(!d?.enabled){el.textContent='2027年1月1日開始';return}
+ const c=d.current||{},n=Number(c.stamp_count||0),days=Array.isArray(c.visit_days)?c.visit_days:[],history=Array.isArray(d.history)?d.history:[];
+ el.innerHTML='<div class="row" style="margin:12px 0"><div><b>カード '+Number(c.card_no||1)+'</b><div class="muted">'+(c.first_visit?'開始 '+esc(c.first_visit)+' ／ 期限 '+esc(c.valid_through):'初回来店から2か月')+'</div></div><b class="gold" style="font-size:24px">'+n+'/20</b></div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">'+Array.from({length:20},(_,i)=>'<div style="padding:8px 3px;text-align:center;border:1px solid #51452a;border-radius:8px;background:'+(i<n?'#6c501d':'#1c1a15')+'"><b '+(i<n?'class="gold"':'')+'>'+ (i<n?'♛':'') +(i+1)+'</b>'+(i<n?'<small class="muted" style="display:block">'+esc(String(days[i]||'').slice(5))+'</small>':'')+'</div>').join('')+'</div><p class="muted">トーナメント／リングの戦績から自動集計。特典発行は準備中。</p>'+(history.length?'<details><summary class="gold">過去のカード '+history.length+'枚</summary>'+history.map(h=>'<div class="billLine"><span>カード '+Number(h.card_no)+'<small class="muted" style="display:block">'+esc(h.first_visit)+' 〜 '+esc(h.completed_on||h.valid_through)+'</small></span><b>'+Number(h.stamp_count)+'/20 '+(h.status==='completed'?'達成':'期限終了')+'</b></div>').join('')+'</details>':'')+'<button class="btn2" id="crownAdminStampRefresh" style="margin-top:12px">更新</button>';
+ el.querySelector('#crownAdminStampRefresh')?.addEventListener('click',()=>crownAdminLoadStamp(memberId));
+ }catch(e){if(!el.isConnected||el.dataset.run!==run)return;el.innerHTML='<span class="err">スタンプ情報を読み込めませんでした。</span><button class="btn2" id="crownAdminStampRefresh">再読み込み</button>';el.querySelector('#crownAdminStampRefresh')?.addEventListener('click',()=>crownAdminLoadStamp(memberId))}
+}
+
 async function loadMemberHoldings(memberId){
  const h=document.getElementById('memberHoldings');if(!h)return;
- h.innerHTML='<div class="card"><b class="gold">トーナメント履歴</b><div id="memberTournamentHistory" class="muted">読み込み中…</div></div><div class="card"><b class="gold">リング履歴</b><div id="memberRingHistory" class="muted">読み込み中…</div></div>';
- const th=h.querySelector('#memberTournamentHistory'),rh=h.querySelector('#memberRingHistory');
+ h.innerHTML=(crownAdminCurrentYear()>=2027?'<div class="card"><b class="gold">来店スタンプカード</b><div id="crownAdminStampContent"></div></div>':'')+'<div class="card"><b class="gold">トーナメント履歴</b><div id="memberTournamentHistory" class="muted">読み込み中…</div></div><div class="card"><b class="gold">リング履歴</b><div id="memberRingHistory" class="muted">読み込み中…</div></div>';
+ const th=h.querySelector('#memberTournamentHistory'),rh=h.querySelector('#memberRingHistory');if(crownAdminCurrentYear()>=2027)crownAdminLoadStamp(memberId);
  const signed=n=>(Number(n)>=0?'+':'')+Number(n).toLocaleString();
  const row=(left,right)=>'<div class="billLine" style="gap:12px;align-items:center"><span>'+left+'</span><span style="text-align:right;flex-shrink:0">'+right+'</span></div>';
  await Promise.allSettled([
