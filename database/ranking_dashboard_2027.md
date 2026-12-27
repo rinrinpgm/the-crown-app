@@ -18,7 +18,7 @@
 - Pure SQL fixture with duplicate display name and equal score verified zero-based exact row index, preserved ties and negative score, and no member UUID/ring net/average rank fields in public rows.
 - Existing 14 tables checked by full-content digest and row count before/after migration: unchanged. No test rows inserted.
 - Because this is a December deployment, actual 2027 live and confirmed weeks must be checked after campaign starts. Security advisor flags the intended QR-authorized public SECURITY DEFINER RPC; its body validates the capability token before accessing the restricted board.
-- Local headless Chromium binary was unavailable; browser checks of published output are separate.
+- Local headless Chromium binary was unavailable; published desktop cloud-browser verification confirmed demo layout, yearly/weekly and category switches, month/year controls, all-player disclosure, no demo JS application errors, and the public production ranking and upcoming week with no private graph. Smartphone physical-device and real authenticated member UI remain unverified. A final chart-padding adjustment separates the ring plot from axis labels.
 
 ## Migration
 
