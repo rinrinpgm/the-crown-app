@@ -40,6 +40,69 @@
 #my .casinoVip .vipRight{right:10%;transform:translateY(-50%) rotate(30deg)}
 #my #deviceSaveArea{max-width:620px;margin:18px auto 0;text-align:center}
 @media(max-width:360px){#my .playingRatingGrid{gap:8px}#my .playingRatingCard{padding:17px 3px;border-radius:12px}#my .playingCornerTop{top:9px;left:8px}#my .playingCornerBottom{bottom:9px;right:8px}#my .playingRatingContent small{font-size:10px}#my .playingRatingContent strong{font-size:26px}}
+/* Ranking dashboard: scoped to RANKING; member theme and seasonal layers are untouched. */
+#ranking{--board-gold:#e7c77e;--board-line:#9e8050;--board-black:#0d0c0a;--board-text:#f6edda}
+#ranking .rank-heading{text-align:center;margin:10px 0 16px;font:700 clamp(25px,7vw,40px)/1.2 Georgia,serif;letter-spacing:.13em;color:var(--board-gold);text-shadow:0 2px 14px #d5ae4d28;display:flex;align-items:center;gap:9px}
+#ranking .rank-heading:before,#ranking .rank-heading:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--board-line))}
+#ranking .rank-heading:after{transform:scaleX(-1)}
+#ranking .rank-controls{display:grid;gap:7px;margin:0 0 12px}
+#ranking .rank-controls .rankingTabs,#ranking .rank-controls .tabs{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;padding:3px;border:1px solid var(--board-line);border-radius:13px;background:#11100e}
+#ranking .rank-controls .rankingTabs button,#ranking .rank-controls .tabs button{font-size:13px;min-height:34px;border:0;border-radius:9px;margin:0;padding:7px 3px;background:transparent;color:var(--board-text);font-weight:700}
+#ranking .rank-controls button.active{background:linear-gradient(145deg,#f1ddac,#b9975c)!important;color:#17130c!important;box-shadow:inset 0 1px 2px #fff8}
+#ranking .rank-period{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:center;margin:0;color:var(--board-gold);font-size:12px}
+#ranking .rank-period select{width:100%;min-height:36px;min-width:0;padding:6px 10px;background:#11100e;border:1px solid var(--board-line);border-radius:9px;color:var(--board-text);font-size:13px}
+#ranking .rank-meta{text-align:center;font-size:11px;color:#bfb09a;margin:7px 0;line-height:1.5}
+#ranking .rank-label{font:700 clamp(13px,3.8vw,20px)/1.3 Georgia,serif;letter-spacing:.11em;text-align:center;color:var(--board-gold);margin:12px 0 10px;display:flex;align-items:center;gap:8px}
+#ranking .rank-label:before,#ranking .rank-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--board-line))}
+#ranking .rank-label:after{transform:scaleX(-1)}
+#ranking .rank-podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,1fr);gap:8px;align-items:end;margin:0 0 12px}
+#ranking .rank-card{--medal:#bfc5cb;--shine:#eff5f4;position:relative;min-width:0;padding:21px 7px 18px;min-height:126px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid var(--medal);border-radius:12px;background:radial-gradient(ellipse at 50% 0%,#fff1 0%,transparent 66%),linear-gradient(138deg,#211e18,#0a0a09 65%);box-shadow:inset 0 0 0 2px #151411,inset 0 0 0 3px var(--medal),0 4px 11px #0007;color:var(--shine);overflow:hidden}
+#ranking .rank-card:before,#ranking .rank-card:after{position:absolute;font:16px Georgia,serif;color:var(--medal);opacity:.9;line-height:1}
+#ranking .rank-card:before{content:"♠";top:7px;left:7px}
+#ranking .rank-card:after{content:"♠";right:7px;bottom:7px;transform:rotate(180deg)}
+#ranking .rank-card.rank-1{--medal:#d9b35b;--shine:#fff0bd;min-height:149px;box-shadow:inset 0 0 0 2px #211a10,inset 0 0 0 3px #dfb65c,0 0 13px #d9b35b50,0 5px 10px #0009}
+#ranking .rank-card.rank-3{--medal:#b47d57;--shine:#ecc3a2}
+#ranking .rank-card.rank-3:before,#ranking .rank-card.rank-3:after{content:"♥"}
+#ranking .rank-place{font:italic 700 clamp(20px,5.3vw,29px)/1 Georgia,serif;color:var(--medal);margin:4px 0 7px;white-space:nowrap}
+#ranking .rank-crown{font-size:21px;line-height:1;color:var(--medal);margin:-6px 0 0}
+#ranking .rank-player{font-weight:700;font-size:clamp(11px,3.3vw,15px);line-height:1.3;overflow-wrap:anywhere;max-width:100%;color:var(--board-text)}
+#ranking .rank-points{display:block;max-width:100%;font:700 clamp(16px,4.5vw,23px)/1.2 Georgia,serif;color:var(--shine);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;border-top:1px solid var(--medal);margin-top:5px;padding-top:4px}
+#ranking .rank-points small{font:500 10px/1 system-ui,sans-serif;color:inherit}
+#ranking .rank-ties{display:block;font-size:10px;margin-top:4px;color:var(--medal)}
+#ranking .rank-frame{position:relative;background:linear-gradient(150deg,#201a12bf,#0c0c0b 68%);border:1px solid var(--board-line);box-shadow:inset 0 0 0 3px #14110c,inset 0 0 0 4px #92744440;border-radius:12px;padding:12px;margin:10px 0;color:var(--board-text)}
+#ranking .rank-frame-title{font:700 15px/1.3 Georgia,serif;letter-spacing:.11em;text-align:center;color:var(--board-gold);margin:0 0 10px}
+#ranking .rank-position-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;align-items:center;margin:4px 0 8px}
+#ranking .rank-position-grid>div{min-width:0;padding:2px 4px}
+#ranking .rank-position-grid>div+div{border-left:1px solid var(--board-line)}
+#ranking .rank-position-grid small{font-size:11px;color:#c6b498;display:block}
+#ranking .rank-position-grid strong{display:block;font:700 clamp(25px,6.8vw,39px)/1.1 Georgia,serif;color:#f5dfaa;overflow-wrap:anywhere;margin-top:5px}
+#ranking .rank-position-grid strong small{font-size:13px;display:inline;color:inherit}
+#ranking .rank-rival{font-size:11px;color:#cabda5;text-align:center;line-height:1.5;padding:3px 0}
+#ranking .rank-rival b{color:#f5dfaa}
+#ranking .rank-graph{border:1px solid var(--board-line);box-shadow:inset 0 0 0 3px #17130d,inset 0 0 0 4px #92744440;border-radius:12px;background:linear-gradient(150deg,#201a12bf,#0c0c0b 68%);padding:12px;margin:10px 0;color:var(--board-text)}
+#ranking .rank-graph .ratingSectionTitle,#ranking .rank-graph h2{color:var(--board-gold);font:700 19px/1.25 Georgia,serif;letter-spacing:.08em;margin:0}
+#ranking .rank-graph .rank-graph-year{font-size:11px;color:#baa98a;margin:4px 0 8px}
+#ranking .rank-graph .rankingTabs,#ranking .rank-graph .tabs{margin:6px 0!important;gap:5px}
+#ranking .rank-graph button{min-height:33px;padding:5px 4px;font-size:12px}
+#ranking .rank-graph .rankingTabs button.active,#ranking .rank-graph .tabs button.active{background:linear-gradient(145deg,#eddbaf,#b9975c);color:#15120e;border-color:#ccb276}
+#ranking .rank-graph canvas,#ranking .rank-graph svg{display:block;width:100%;max-width:100%;height:auto;min-height:130px}
+#ranking .rank-graph canvas{height:220px}
+#ranking .rank-details{margin:10px 0;color:var(--board-text);border:1px solid var(--board-line);border-radius:12px;background:#15110d}
+#ranking .rank-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 12px;color:var(--board-gold);font-size:14px;font-weight:700;min-height:46px}
+#ranking .rank-details>summary::-webkit-details-marker{display:none}
+#ranking .rank-details>summary:after{content:"⌄";font-size:22px;line-height:1}
+#ranking .rank-details[open]>summary:after{transform:rotate(180deg)}
+#ranking .rank-details>div{padding:0 10px 10px}
+#ranking .rank-details[open]>summary{border-bottom:1px solid #9e805055}
+#ranking .rank-empty{font-size:12px;line-height:1.6;text-align:center;padding:15px 8px;color:#c1b69f}
+#ranking .rank-choice-note{line-height:1.6;font-size:11px;color:#bfb09a;margin:4px 0 2px}
+#ranking .rank-detail-body .card,#ranking .rank-detail-body .ratingHero{margin:10px 0}
+#ranking .rank-details .lbRow,#ranking .rank-details .crownWeekRow{min-width:0}
+#ranking .rank-negative{color:#ff9e9e!important}
+@media(min-width:480px){#ranking .rank-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#ranking .rank-period{grid-column:1/-1}#ranking .rank-podium{gap:18px}#ranking .rank-card{min-height:166px}#ranking .rank-card.rank-1{min-height:186px}}
+@media(max-width:360px){#ranking .rank-podium{gap:5px}#ranking .rank-card{padding-left:5px;padding-right:5px}#ranking .rank-heading{letter-spacing:.08em}#ranking .rank-points{font-size:16px}#ranking .rank-player{font-size:11px}}
+
+#ranking [hidden]{display:none!important}
 </style></head><body><header><div class="brand">♛ THE CROWN</div><a class="hp-back" href="https://crown-website-bmf.pages.dev/#rating">← ホームページへ戻る</a><div class="banner" role="note">見本ページ｜会員名・戦績・ガチャ・特典はすべて架空です。実際の登録・抽選・特典利用はできません。</div></header>
 <main>
 <section class="page" id="my"><h1>MY CROWN</h1><div class="card member casinoVip"><span class="vipFrame" aria-hidden="true"></span><span class="vipWatermark" aria-hidden="true">♛</span><span class="vipOrnament vipLeft" aria-hidden="true">❦</span><span class="vipOrnament vipRight" aria-hidden="true">❦</span><div class="rank">♛ GOLD</div><div class="name">見本会員</div><small>サンプル会員画面（架空の成績）</small></div><section class="memberRatingSummary" aria-label="現在のレーティング（見本）"><div class="memberRatingPeriod">2027年 Rating（ボーナス込み・見本）</div><div class="playingRatingGrid"><div class="playingRatingCard" data-palette="ivory" data-suit="black"><span class="playingCardFrame" aria-hidden="true"></span><span class="playingCorner playingCornerTop" aria-hidden="true"><span class="playingRank">A</span><span class="playingSuit">♠︎</span></span><span class="playingCorner playingCornerBottom" aria-hidden="true"><span class="playingRank">A</span><span class="playingSuit">♠︎</span></span><span class="playingFlourish playingFlourishTop" aria-hidden="true">❦</span><span class="playingFlourish playingFlourishBottom" aria-hidden="true">❦</span><span class="playingWatermark playingSuit" aria-hidden="true">♠︎</span><div class="playingRatingContent"><small>トーナメント</small><span class="playingRatingDivider" aria-hidden="true">◆</span><strong id="demoTourSummary">—</strong></div></div><div class="playingRatingCard" data-palette="emerald" data-suit="black"><span class="playingCardFrame" aria-hidden="true"></span><span class="playingCorner playingCornerTop" aria-hidden="true"><span class="playingRank">A</span><span class="playingSuit">♣︎</span></span><span class="playingCorner playingCornerBottom" aria-hidden="true"><span class="playingRank">A</span><span class="playingSuit">♣︎</span></span><span class="playingFlourish playingFlourishTop" aria-hidden="true">❦</span><span class="playingFlourish playingFlourishBottom" aria-hidden="true">❦</span><span class="playingWatermark playingSuit" aria-hidden="true">♣︎</span><div class="playingRatingContent"><small>リング</small><span class="playingRatingDivider" aria-hidden="true">◆</span><strong id="demoRingSummary">—</strong></div></div></div></section>
@@ -48,7 +111,27 @@
 <div class="card"><div class="row"><div><small>VISIT STAMP</small><h2>来店スタンプカード</h2></div><strong class="gold">7 / 20</strong></div><div class="stamp" id="stamps"></div><p class="muted">次の特典：10回達成でトーナメント3,000円券（見本）</p></div>
 <div class="card"><small>MY REWARDS</small><h2>獲得特典</h2><div class="reward"><b>店内ガチャ1回券</b><p class="muted">期限：獲得から1か月（表示例）</p><button disabled>使用できません（見本）</button></div><div class="reward"><b>店内ガチャ2回券</b><p class="muted">期限：獲得から1か月（表示例）</p><button disabled>使用できません（見本）</button></div></div>
 </section>
-<section class="page" id="ranking" hidden><h1>LEADERBOARD</h1><p class="muted" style="text-align:center">ランキング表示例</p><div class="tabs"><button id="annual" class="active">年間ランキング</button><button id="weekly">週間ランキング</button></div><div class="tabs"><button id="rankTour" class="active">トーナメント</button><button id="rankRing">リング</button></div><div class="card"><label class="muted" for="period">集計期間（見本）</label><select id="period" style="width:100%;margin-top:8px"></select><p id="rule" class="muted"></p></div><div class="card"><div style="text-align:center;letter-spacing:.17em" class="gold">TOP 3 PLAYERS</div><div id="podium" class="podium"></div></div><div class="card"><small>YOUR POSITION</small><div class="grid"><div class="stat"><small>現在の順位</small><strong id="rankPlace">#4</strong></div><div class="stat"><small>MY RATING</small><strong id="rankScore"></strong></div></div><p id="rival" class="muted"></p></div><div class="card"><div class="row"><small>ALL PLAYERS</small><small>6 PLAYERS</small></div><div id="rankingRows"></div></div></section>
+<section class="page" id="ranking" hidden>
+ <h1 class="rank-heading">RANKING</h1>
+ <div class="rank-controls">
+  <div class="tabs"><button id="annual" class="active">年間</button><button id="weekly">週間</button></div>
+  <div class="tabs"><button id="rankTour" class="active">トーナメント</button><button id="rankRing">リング</button></div>
+  <label class="rank-period"><span id="periodLabel">レーティング年度</span><select id="period" aria-label="集計期間（見本）"></select></label>
+ </div>
+ <p id="rule" class="rank-meta"></p>
+ <div class="rank-label">TOP 3 PLAYERS</div><div id="podium" class="rank-podium" aria-live="polite"></div>
+ <div class="rank-frame"><div class="rank-frame-title">YOUR POSITION</div><div class="rank-position-grid"><div><small id="rankPlaceLabel">年間順位</small><strong id="rankPlace">#4</strong></div><div><small id="rankScoreLabel">MY RATING</small><strong id="rankScore"></strong></div></div><div id="rival" class="rank-rival"></div></div>
+ <div class="rank-graph">
+  <h2>MY RATING</h2><div class="rank-graph-year" id="rankGraphYear">レーティング推移（見本）</div>
+  <div class="tabs" id="rankBonusTabs"><button id="rankBase">通常Rating</button><button id="rankTotal" class="active">ボーナス込み</button></div>
+  <div class="tabs"><button id="rankMonth">月間</button><button id="rankAll" class="active">すべて</button></div>
+  <label class="rank-period" id="rankMonthWrap" hidden>表示月<select id="rankMonthValue" aria-label="表示する月"></select></label>
+  <canvas id="rankGraph" role="img" aria-label="見本会員のレーティング推移"></canvas>
+ </div>
+ <details class="rank-details" id="demoAllPlayers"><summary>全員のランキングを見る</summary><div><div class="row"><small>ALL PLAYERS</small><small>6 PLAYERS</small></div><div id="rankingRows"></div></div></details>
+ <details class="rank-details" id="demoRankDetail"><summary>自分の戦績・詳細分析を見る</summary><div id="demoRankDetailBody"></div></details>
+</section>
+
 <section class="page" id="collection" hidden><h1>COLLECTION</h1><div class="card"><h2>コレクションカード</h2><p class="muted">獲得カードの表示イメージ</p><div class="cards"><div class="collection">♛<br>DAILY<br>TOURNAMENT</div><div class="collection">♠<br>HEADS UP</div><div class="collection">♦<br>MAIN EVENT</div><div class="collection locked">？<br>未獲得</div><div class="collection locked">？<br>未獲得</div><div class="collection locked">？<br>未獲得</div></div></div></section>
 <section class="page" id="tournament" hidden><h1>SCHEDULE</h1><div class="card"><h2>トーナメントスケジュール</h2><p class="muted">ここだけは実際の公開開催予定です。</p><div class="row"><button id="prevMonth" aria-label="前月">‹</button><input type="month" id="month" min="2026-10" style="background:#14120e;border:1px solid #6d572b;padding:8px;border-radius:8px;min-width:0"><button id="nextMonth" aria-label="翌月">›</button></div><div class="tabs"><button id="calendarBtn" class="active">カレンダー</button><button id="listBtn">一覧</button></div><div id="events" aria-live="polite"></div></div></section>
 </main><dialog class="event-modal" id="eventDialog"><div class="row"><h2 id="eventTitle"></h2><button id="closeEvent">閉じる</button></div><div id="eventDetails"></div></dialog><nav class="nav" aria-label="見本ページ内メニュー"><button data-page="my" class="active"><span>♛</span>MY CROWN</button><button data-page="ranking"><span>♜</span>RANKING</button><button data-page="collection"><span>♠</span>COLLECTION</button><button data-page="tournament"><span>▦</span>SCHEDULE</button></nav>
@@ -62,9 +145,57 @@ function myRender(){el('demoTourSummary').textContent=fmt(1556+bonus);el('demoRi
 el('myTour').onclick=()=>{ring=false;myRender()};el('myRing').onclick=()=>{ring=true;myRender()};el('baseBtn').onclick=()=>{total=false;myRender()};el('totalBtn').onclick=()=>{total=true;myRender()};
 el('draw').onclick=()=>{if(drawn)return;drawn=true;bonus++;el('draw').disabled=true;el('drawMsg').textContent='体験完了！ 見本の両部門Ratingが各＋1。実際の抽選・景品付与はありません。';myRender();rankRender()};
 for(let i=1;i<=20;i++){const s=document.createElement('span');s.textContent=i<=7?'✓':i;s.className=(i<=7?'filled ':'')+([3,5,10,15,20].includes(i)?'goal':'');el('stamps').append(s)}
-function setPeriods(){el('period').replaceChildren();const options=weekly?['1/4〜1/10','1/11〜1/17','1/18〜1/24','1/25〜1/31']:['2027年度（見本）','2026年度（見本）'];options.forEach((s,i)=>el('period').add(new Option(s,i)));rankRender()}
-function rankRender(){const prev=!weekly&&el('period').value==='1';const week=Number(el('period').value)||0;const scores=weekly?(rankRing?[42,36,28,22,15,5]:[45,32,29,23,10,-3]).map((v,i)=>v+(i===3&&drawn?1:0)-week*2):baseScores[rankRing?'ring':'tour'].map((v,i)=>v+(prev?0:i===3?bonus:24));const label=n=>weekly?(n>=0?'+':'')+fmt(n):fmt(n);el('rule').textContent=weekly?'1月限定・週間増減量（ガチャ込み）の例。':'年間Rating順位。同点時は通常Ratingを優先。';el('podium').innerHTML=[1,0,2].map(i=>'<div class="pod '+(i===0?'first':i===2?'third':'')+'"><div class="medal">'+(i===0?'♛':'✦')+'</div><div>'+names[i]+'</div><strong>'+label(scores[i])+'</strong><div class="step">'+(i+1)+'</div></div>').join('');el('rankScore').textContent=label(scores[3]);el('rankPlace').textContent='#4';el('rival').textContent='上位 Cさんまであと '+fmt(scores[2]-scores[3])+' pt';el('rankingRows').innerHTML=names.map((name,i)=>'<div class="ranking-row '+(i===3?'you':'')+'"><strong>'+(i+1)+'</strong><div>'+name+(i===3?' <small>YOU</small>':'')+'</div><strong>'+label(scores[i])+'</strong></div>').join('');el('annual').classList.toggle('active',!weekly);el('weekly').classList.toggle('active',weekly);el('rankTour').classList.toggle('active',!rankRing);el('rankRing').classList.toggle('active',rankRing)}
-el('annual').onclick=()=>{weekly=false;setPeriods()};el('weekly').onclick=()=>{weekly=true;setPeriods()};el('rankTour').onclick=()=>{rankRing=false;rankRender()};el('rankRing').onclick=()=>{rankRing=true;rankRender()};el('period').onchange=rankRender;
+let demoRankTotal=true,demoRankMode='all',demoRankMonth='',demoAnnualPeriod='0';
+function setPeriods(){
+ el('period').replaceChildren();const options=weekly?['1/4〜1/10','1/11〜1/17','1/18〜1/24','1/25〜1/31']:['2027年（見本）','2026年（見本）'];
+ options.forEach((s,i)=>el('period').add(new Option(s,i)));if(!weekly)el('period').value=demoAnnualPeriod;
+ el('periodLabel').textContent=weekly?'週間集計期間':'レーティング年度';rankRender();
+}
+function demoRankYear(){return !weekly&&el('period').value==='1'?2026:2027}
+function demoRankHistory(){
+ const year=demoRankYear(),base=rankRing?1536:1556,monthList=year===2027?['2027-01']:['2026-11','2026-12'];
+ const vals=rankRing?[1500,1490,1505,1501,1514,1508,1521,1516,1536]:[1500,1509,1505,1517,1512,1526,1532,1541,1556];
+ const hasBonus=year>=2027&&demoRankTotal;
+ const steps=vals.map((v,i)=>({v:v+(hasBonus?Math.round(bonus*i/(vals.length-1)):0),date:year===2027?'01/'+String(1+i*3).padStart(2,'0'):(i<4?'11/'+String(8+i*5).padStart(2,'0'):'12/'+String(1+(i-4)*6).padStart(2,'0')),month:year===2027?'2027-01':i<4?'2026-11':'2026-12'}));
+ el('rankGraphYear').textContent=year+'年｜'+(rankRing?'リング':'トーナメント')+' レーティング推移（見本）';
+ el('rankBonusTabs').hidden=year<2027;el('rankBase').classList.toggle('active',!demoRankTotal);el('rankTotal').classList.toggle('active',demoRankTotal);
+ el('rankMonth').classList.toggle('active',demoRankMode==='month');el('rankAll').classList.toggle('active',demoRankMode==='all');el('rankMonthWrap').hidden=demoRankMode!=='month';
+ const old=demoRankMonth;el('rankMonthValue').replaceChildren();monthList.forEach(m=>el('rankMonthValue').add(new Option(m.replace('-','年')+'月',m)));demoRankMonth=monthList.includes(old)?old:monthList.at(-1);el('rankMonthValue').value=demoRankMonth;
+ const pts=demoRankMode==='month'?steps.filter(p=>p.month===demoRankMonth):steps;
+ const cv=el('rankGraph');if(cv.clientWidth===0)return;
+ const dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=190;cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,w,h);
+ const l=42,r=12,t=14,b=25,lo=Math.floor((Math.min(...pts.map(p=>p.v))-5)/20)*20,hi=Math.ceil((Math.max(...pts.map(p=>p.v))+5)/20)*20,py=v=>t+(hi-v)/(hi-lo)*(h-t-b);
+ x.font='11px sans-serif';x.textAlign='right';x.textBaseline='middle';
+ for(let i=0;i<=4;i++){const v=hi-(hi-lo)*i/4,y=py(v);x.strokeStyle='#514328';x.lineWidth=1;x.beginPath();x.moveTo(l,y);x.lineTo(w-r,y);x.stroke();x.fillStyle='#c8bda6';x.fillText(fmt(Math.round(v)),l-5,y)}
+ const pos=pts.map((p,i)=>({x:l+(w-l-r)*i/Math.max(1,pts.length-1),y:py(p.v),...p}));
+ const grad=x.createLinearGradient(0,t,0,h-b);grad.addColorStop(0,'#e2bd6550');grad.addColorStop(1,'#e2bd6500');
+ x.beginPath();pos.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.lineTo(pos.at(-1).x,h-b);x.lineTo(pos[0].x,h-b);x.closePath();x.fillStyle=grad;x.fill();
+ x.strokeStyle='#ebc762';x.lineWidth=2.5;x.beginPath();pos.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.stroke();
+ pos.forEach((p,i)=>{x.fillStyle='#ffe2a0';x.beginPath();x.arc(p.x,p.y,3.3,0,Math.PI*2);x.fill();if(i!==0&&i!==pos.length-1&&i%3!==0)return;x.font='10px sans-serif';x.textBaseline='top';x.textAlign=i===0?'left':i===pos.length-1?'right':'center';x.fillStyle='#b9ad96';x.fillText(p.date,p.x,h-b+5)});
+ el('demoRankDetailBody').innerHTML='<div class="card"><div class="row"><small>通常Rating</small><strong>'+fmt(base)+'</strong></div>'+(year===2027?'<div class="row"><small>ガチャ加算</small><strong>＋'+fmt(bonus)+'</strong></div>':'')+'<div class="row"><small>戦績例</small><strong>'+(rankRing?'リング 8日間':'8大会')+'</strong></div><p class="muted">架空の会員データによる表示例です。</p></div>';
+}
+function rankRender(){
+ const prev=demoRankYear()===2026,week=Number(el('period').value)||0;
+ const scores=weekly?(rankRing?[42,36,28,22,15,5]:[45,32,29,23,10,-3]).map((v,i)=>v+(i===3&&drawn?1:0)-week*2):baseScores[rankRing?'ring':'tour'].map((v,i)=>v+(prev?0:i===3?bonus:24));
+ const label=n=>weekly?(n>0?'+':'')+fmt(n)+' pt':fmt(n),rows=names.map((name,i)=>({name,i,score:scores[i]})).sort((a,b)=>b.score-a.score);
+ rows.forEach((row,i)=>row.place=i&&row.score===rows[i-1].score?rows[i-1].place:i+1);
+ const me=rows.find(r=>r.i===3),above=rows.filter(r=>r.place<me.place).at(-1),below=rows.find(r=>r.place>me.place);
+ el('rule').textContent=weekly?'週間Rating増減量（ガチャ加算込み）｜見本':demoRankYear()+'年｜'+(prev?'通常':'ボーナス込み')+'Rating順（見本）';
+ el('podium').innerHTML=[2,1,3].map(rank=>{const p=rows.find(r=>r.place===rank);return '<div class="rank-card rank-'+rank+'">'+(rank===1?'<div class="rank-crown">♛</div>':'')+'<div class="rank-place">'+({1:'1st',2:'2nd',3:'3rd'})[rank]+'</div><div class="rank-player">'+(p?p.name:'—')+'</div><strong class="rank-points">'+(p?label(p.score):'—')+'</strong></div>'}).join('');
+ el('rankScore').textContent=label(me.score);el('rankPlace').textContent='#'+me.place;el('rankPlaceLabel').textContent=weekly?'週間順位':'年間順位';el('rankScoreLabel').textContent=weekly?'週間Rating増減':'MY RATING';
+ el('rival').textContent=(above?'上位 '+above.name+' まで '+fmt(above.score-me.score)+' pt（同点まで）':'現在トップ！')+(below?' ｜ 下位 '+below.name+' と '+fmt(me.score-below.score)+' pt差':'');
+ el('rankingRows').innerHTML=rows.map(p=>'<div class="ranking-row '+(p===me?'you':'')+'"><strong>'+p.place+'</strong><div>'+p.name+(p===me?' <small>YOU</small>':'')+'</div><strong>'+label(p.score)+'</strong></div>').join('');
+ for(const [id,on] of [['annual',!weekly],['weekly',weekly],['rankTour',!rankRing],['rankRing',rankRing]]){el(id).classList.toggle('active',on);el(id).setAttribute('aria-pressed',String(on))}
+ demoRankHistory();requestAnimationFrame(demoRankHistory);
+}
+function closeDemoRankLists(){el('demoAllPlayers').open=false;el('demoRankDetail').open=false}
+el('annual').onclick=()=>{weekly=false;closeDemoRankLists();setPeriods()};el('weekly').onclick=()=>{weekly=true;closeDemoRankLists();setPeriods()};
+el('rankTour').onclick=()=>{rankRing=false;closeDemoRankLists();rankRender()};el('rankRing').onclick=()=>{rankRing=true;closeDemoRankLists();rankRender()};
+el('period').onchange=()=>{if(!weekly)demoAnnualPeriod=el('period').value;closeDemoRankLists();rankRender()};
+el('rankBase').onclick=()=>{demoRankTotal=false;demoRankHistory()};el('rankTotal').onclick=()=>{demoRankTotal=true;demoRankHistory()};
+el('rankMonth').onclick=()=>{demoRankMode='month';demoRankHistory()};el('rankAll').onclick=()=>{demoRankMode='all';demoRankHistory()};el('rankMonthValue').onchange=()=>{demoRankMonth=el('rankMonthValue').value;demoRankHistory()};
+window.addEventListener('resize',()=>{if(!el('ranking').hidden)demoRankHistory()});
+
 const monthFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit'});const dateParts=monthFmt.formatToParts(new Date());el('month').value=dateParts.find(x=>x.type==='year').value+'-'+dateParts.find(x=>x.type==='month').value;
 let scheduleItems=[], calendarView=true;const safeImage=value=>{try{const u=new URL(String(value));return u.protocol==='https:'?u.href:null}catch{return null}};
 function eventImage(item){const src=safeImage(item.image_url);if(!src)return null;const img=document.createElement('img');img.src=src;img.alt=String(item.name||'大会案内');img.loading='lazy';img.referrerPolicy='no-referrer';return img}
@@ -103,5 +234,5 @@ function crownDealRatingCards(){
   card.querySelectorAll('.playingSuit').forEach(el=>el.textContent=f.suit+'\uFE0E');
  });
 }
-function show(id){if(!['my','ranking','collection','tournament'].includes(id))id='my';document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-current',b.dataset.page===id?'page':'false')});if(id==='my')crownDealRatingCards();if(id==='tournament')loadSchedule();window.scrollTo(0,0)}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.page});window.addEventListener('hashchange',()=>show(location.hash.slice(1)));myRender();setPeriods();show(location.hash.slice(1));
+function show(id){if(!['my','ranking','collection','tournament'].includes(id))id='my';document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===id);b.setAttribute('aria-current',b.dataset.page===id?'page':'false')});if(id==='my')crownDealRatingCards();if(id==='ranking'){closeDemoRankLists();rankRender()}if(id==='tournament')loadSchedule();window.scrollTo(0,0)}document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{location.hash=b.dataset.page});window.addEventListener('hashchange',()=>show(location.hash.slice(1)));myRender();setPeriods();show(location.hash.slice(1));
 </script></body></html>
